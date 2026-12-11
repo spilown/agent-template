@@ -1,0 +1,2 @@
+*.sh text eol=lf
+hc-templates/*.md text eol=lf
