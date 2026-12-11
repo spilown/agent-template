@@ -33,7 +33,7 @@
 - 같은 역할에 여러 도구가 있으면 기본은: architect → codex, implementer → claude, reviewer → codex, ask → codex.
   다른 것을 쓰려면 사용자가 지시했거나 승인해야 한다.
 - **`claude` · `codex` 템플릿은 회사 계정이다.** 개인 · 고객 · 기밀 맥락을 지시에 넣지 않는다. 감사는 프롬프트 내용 기준이다.
-  현재 프로필은 `~/.config/herdr-core/agent-profile`에 있다. `generic`이면 일반 · 공개 코드에만 쓴다.
+  현재 프로필은 `~/.config/herdr-core/agent-profile`(Windows: `%APPDATA%\herdr-core\agent-profile`)에 있다. `generic`이면 일반 · 공개 코드에만 쓴다.
 - 지시에는 범위(고쳐도 되는 파일)와 완료 조건을 적는다. 지시에 없는 맥락은 워커에게 없는 것이다.
 - 동시에 도는 워커의 수정 범위는 겹치지 않게 한다. 겹치면 순차로 돌리거나 worktree로 나눈다.
 - **워커의 "완료"는 주장이지 증거가 아니다.** 결과를 직접 확인한 뒤 받아들인다.

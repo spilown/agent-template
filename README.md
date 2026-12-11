@@ -12,7 +12,7 @@ hc(herdr-core)로 워커를 띄울 때 쓰는 역할별 템플릿 세트.
 | `AGENTS.md` | 전역 규칙. 단일 출처. | 각 도구의 전역 설정 폴더 |
 | `CLAUDE.md`, `GEMINI.md` | `AGENTS.md`를 가리키는 진입점 | `~/.claude/`, `~/.gemini/` |
 | `hc-templates/<역할>-<도구>.md` | 워커용 hc 템플릿. `command:`에 도구 · 모델, 본문에 역할 계약 | `~/.config/herdr-core/templates/` |
-| `install.sh` | 설치 스크립트 | — |
+| `install.sh`, `install.ps1` | 설치 스크립트 (macOS · Linux / Windows). 같은 동작이다. | — |
 
 ## 설치
 
@@ -38,7 +38,8 @@ bash install.sh -f personal   # 내용이 다른 기존 파일도 백업 후 덮
 | `generic` | 일반 · 공개 코드 한정 | claude, codex (회사 계정) |
 | `personal` | 개인 작업 | agy |
 
-- 대응표는 `install.sh`의 `tools_for`에 있다. 템플릿의 도구는 `command:`의 첫 단어로 판별한다.
+- 대응표는 `install.sh`의 `tools_for`와 `install.ps1`의 `$toolsFor`에 있다. 고칠 때는 둘을 함께 고친다.
+  템플릿의 도구는 `command:`의 첫 단어로 판별한다.
 - 설치된 프로필 이름은 `~/.config/herdr-core/agent-profile`에 기록된다.
 
 ## 템플릿 고치기 · 늘리기
@@ -67,8 +68,25 @@ bash install.sh -f personal   # 내용이 다른 기존 파일도 백업 후 덮
 - **같은 실수를 두 번 교정하면 문서가 아니라 구조로 막는다** (설치 스크립트, 훅, 린트, 테스트).
   프로필을 설치 시점에 강제하는 것이 그 예다.
 
+## 시험으로 확인된 것
+
+2026-12-11, Windows, Antigravity CLI 1.5.27, `ask-agy` 템플릿으로 워커 하나를 띄운 결과.
+
+- hc가 이 세트의 템플릿을 인식하고 `command:`대로 실행한다.
+- **Antigravity는 처음 여는 폴더에서 신뢰 확인 창을 띄운다.** 이때 hc는 첫 지시를 보내지 않는다
+  (`first_message.sent: false`). 승인한 뒤에는 템플릿 본문과 지시를 `hc send`로 직접 다시 보내야 한다.
+  새 프로젝트에서는 위임 전에 그 폴더에서 `agy`를 한 번 직접 열어 신뢰해 두는 편이 낫다.
+- **`agy --mode plan`은 셸 명령마다 실행 승인을 요청한다.** 승인 전까지 워커가 멈춘다
+  (hc 상태 `blocked`, 종류 `permission`). 따라서 읽기 전용 `agy` 템플릿은 사람 없이 끝까지 돌지 못하고,
+  `hc send` 보고도 같은 승인에 걸린다. Antigravity 설정에서 읽기 명령을 미리 허용해 두지 않으면 매번 사람이 필요하다.
+- **승인이 끝나면 워커는 템플릿의 계약대로 일했다.** 한국어로 답했고, 상태(`done`) · 결과 · 근거 · 미확인 사항 형식으로
+  보고했으며, `파일:라인` 인용이 실제 내용과 일치했고, 파일을 하나도 고치지 않았다.
+  다만 시험한 폴더가 이 세트 자체라 프로젝트에도 `AGENTS.md`가 있었다. 규칙을 전역 파일에서 읽었는지
+  프로젝트 파일에서 읽었는지는 이 시험으로 구분되지 않는다.
+- 보고 주소 없이 띄웠으므로 `hc send` 보고는 확인하지 못했다. 결과는 `hc read`로 읽었다.
+
 ## 확인되지 않은 가정
 
 - Antigravity(`agy`)가 `~/.gemini/GEMINI.md`를 전역 규칙으로 읽는지. 그래서 `agy` 템플릿 본문에 `~/.gemini/AGENTS.md`를 읽으라는 줄이 있다.
-- `agy --mode plan`에서 `hc send`를 실행할 수 있는지. 안 되면 orchestrator가 `hc read`로 화면을 읽어야 한다.
-- 이 세트로 워커를 실제로 띄워 본 적이 없다.
+- `claude` · `codex` 템플릿과 `implementer-agy`(auto 모드)는 띄워 보지 않았다.
+- macOS에서는 설치도 시험도 해 보지 않았다.
